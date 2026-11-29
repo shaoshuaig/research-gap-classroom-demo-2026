@@ -1,5 +1,6 @@
 // 本地导入页：所有文献只在浏览器内存中处理；不请求后端、不调用模型、不上传文件。
 import * as pdfjs from "./vendor/pdf.min.js";
+import * as GAP from "./gap-engine.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.js", import.meta.url).href;
 const CMAP_URL = new URL("./vendor/cmaps/", import.meta.url).href;
@@ -142,7 +143,7 @@ async function addPdf(name, buf, blob, origin) {
   const hash = await sha256(buf);
   const dup = papers.find((p) => p.hash === hash);
   if (dup) return `${name}：与已导入的「${dup.name}」内容相同，已跳过`;
-  const p = { id: "P" + (++seq), name: uniqueName(name), size: blob.size, hash, blob, origin, status: "parsing", error: "", pages: [], excerpts: [], lang: "", terms: new Map(), url: "" };
+  const p = { id: "P" + (++seq), name: uniqueName(name), size: blob.size, hash, blob, origin, status: "parsing", error: "", pages: [], excerpts: [], lang: "", terms: new Map(), url: "", hits: [], topics: [] };
   papers.push(p);
   try {
     const pages = await parsePdf(new Uint8Array(buf.slice(0)));
@@ -157,6 +158,7 @@ async function addPdf(name, buf, blob, origin) {
       p.lang = isZh(pages) ? "中文" : "英文";
       p.excerpts = excerptsOf(pages);
       p.terms = termsOf(pages);
+      p.hits = GAP.scanPages(pages); // 全部页扫描，不截断
     }
   } catch (err) {
     p.status = "error";
@@ -354,6 +356,224 @@ function renderCross() {
   }
 }
 
+// ---------- 缺口与选题（全部来自原页；人工判断只保存在本页，历史只追加） ----------
+const SHOW_STEP = 5;
+const reviews = new Map(); // 卡片 id -> { status, history: [], counters: [] }
+const view = { shown: SHOW_STEP };
+
+function reviewOf(id) {
+  if (!reviews.has(id)) reviews.set(id, { status: "候选", history: [], counters: [] });
+  return reviews.get(id);
+}
+function logOf(r, action, note) {
+  r.history.push({ at: new Date().toLocaleString("zh-CN", { hour12: false }), action, note });
+}
+function toggleStatus(card, status) {
+  const r = reviewOf(card.id);
+  const next = r.status === status ? "候选" : status;
+  logOf(r, next === "候选" ? "取消" + status : status, "学习者手动设置");
+  r.status = next;
+  renderGaps();
+}
+function toggleWithdraw(card) {
+  const r = reviewOf(card.id);
+  if (r.status === "撤销") {
+    r.status = r.previousStatus || "候选";
+    logOf(r, "恢复", `恢复为「${r.status}」（撤销前的状态）`);
+    r.previousStatus = null;
+  } else {
+    r.previousStatus = r.status;
+    logOf(r, "撤销", `学习者撤销此候选（撤销前为「${r.status}」）；历史保留`);
+    r.status = "撤销";
+  }
+  renderGaps();
+}
+
+// 反证：先要求理由；程序在选定文献的指定页中核对原句（忽略空白），通过后才降级。
+function addCounter(card, paperId, pageText, quoteText, reasonText) {
+  const r = reviewOf(card.id);
+  const reason = reasonText.trim();
+  if (!reason) return "请填写反证理由，理由不能为空。";
+  if (r.status === "撤销") return "该候选已撤销，请先恢复后再添加反证。";
+  const paper = papers.find((p) => p.id === paperId && p.status === "ok");
+  if (!paper) return "请选择可解析的文献。";
+  const page = Number(pageText);
+  if (!Number.isInteger(page) || page < 1 || page > paper.pages.length) return `页码应为 1–${paper.pages.length} 之间的整数。`;
+  const q = quoteText.trim();
+  if (q.length < 8) return "请逐字粘贴至少 8 个字的原句。";
+  const pageKey = GAP.normKey(GAP.joinLines(paper.pages[page - 1]));
+  if (!pageKey.includes(GAP.normKey(q))) {
+    logOf(r, "反证未通过核对", `${paper.name} 第 ${page} 页未找到该句，未接受`);
+    return "在该页未找到这句原文，未接受。请逐字复制原页中的句子。";
+  }
+  r.counters.push({ paperName: paper.name, page, quote: q, reason, at: new Date().toLocaleString("zh-CN", { hour12: false }), revoked: false, prevStatus: r.status });
+  r.status = "降级";
+  logOf(r, "接受反证并降级", `${paper.name} 第 ${page} 页；理由：${reason}`);
+  return null;
+}
+
+// 撤回一条已接受的反证：历史保留；没有其他有效反证时恢复撤回前的状态。
+function revokeCounter(card, index) {
+  const r = reviewOf(card.id);
+  const k = r.counters[index];
+  if (!k || k.revoked) return;
+  k.revoked = true;
+  const active = r.counters.filter((x) => !x.revoked).length;
+  r.status = active ? "降级" : k.prevStatus;
+  logOf(r, "撤回反证", `${k.paperName} 第 ${k.page} 页；${active ? "仍有其他有效反证，保持降级" : `恢复为「${k.prevStatus}」`}`);
+  renderGaps();
+}
+
+function counterForm(card) {
+  const box = el("details", { class: "counter" }, [el("summary", null, ["添加反证（选文献、页码与原句；程序核对原页）"])]);
+  const oks = papers.filter((p) => p.status === "ok");
+  const sel = el("select", { "aria-label": "反证来源文献" }, oks.map((p) => el("option", { value: p.id }, [p.name])));
+  const page = el("input", { type: "number", min: "1", "aria-label": "反证页码", placeholder: "页码" });
+  const quote = el("textarea", { rows: "2", "aria-label": "反证原句（逐字）", placeholder: "逐字粘贴原页中的句子" });
+  const reason = el("textarea", { rows: "2", "aria-label": "反证理由", placeholder: "为什么这条反证削弱该题目？（必填）" });
+  const msg = el("p", { class: "warn", role: "status", "data-testid": "counter-msg" });
+  const submit = el("button", { type: "button", class: "btn-ghost", "data-testid": "counter-submit" }, ["核对并降级"]);
+  submit.addEventListener("click", () => {
+    const err = addCounter(card, sel.value, page.value, quote.value, reason.value);
+    if (err) { msg.textContent = err; return; } // 错误原处显示，表单内容保留
+    renderGaps();
+  });
+  box.append(sel, page, quote, reason, submit, msg);
+  return box;
+}
+
+function cardEl(c) {
+  const r = reviewOf(c.id);
+  const kindLabel = GAP.KIND_TEXT[c.kind] + (c.supports.length ? " · 同主题候选" : " · 单篇");
+  const card = el("article", { class: "gap-card", "data-testid": "gap-card", "data-kind": c.kind, "data-status": r.status });
+  card.append(el("span", { class: "pill" }, [kindLabel]));
+  card.append(el("h3", null, [c.title]));
+  card.append(el("p", { class: "gap-src" }, [`来源：${c.paper.name} · 第 ${c.page} 页`]));
+  card.append(el("q", null, [c.quote]));
+  card.append(el("p", { class: "muted" }, [`规则理由：这句是原文中的${GAP.KIND_TEXT[c.kind]}表述；题目由其中的限制或后续方向改写，文献对象取自文件名。`]));
+  card.append(el("p", { class: "muted" }, [`建议（规则整理，非定论）：方法：${c.design.method}；样本：${c.design.sample}；指标：${c.design.metric}；下一步：${c.design.next}`]));
+  card.append(el("p", { class: "muted" }, ["置信理由：" + c.confidence.join("；")]));
+  if (!c.verified) card.append(el("p", { class: "warn", "data-testid": "unverified" }, ["原句未能逐字核验，请勿直接引用。"]));
+  if (c.supports.length) {
+    const ul = el("ul", { class: "gap-quotes" });
+    ul.append(el("li", null, [el("strong", null, ["同主题候选（只说明用词相近，是否同一缺口需你判断）"])]));
+    for (const s of c.supports) {
+      ul.append(el("li", null, [el("span", { class: "gap-src" }, [`${s.paperName} · 第 ${s.page} 页 · 共享词：${s.shared.join("、")}`]), el("q", null, [s.quote])]));
+    }
+    card.append(ul);
+  }
+  const actions = el("div", { class: "paper-actions" });
+  const open = el("button", { type: "button", class: "btn-ghost", "data-testid": "gap-open" }, ["打开原页"]);
+  open.addEventListener("click", () => openViewer(c.paper, c.page, c.quote));
+  const adopt = el("button", { type: "button", class: "btn-ghost", "data-testid": "mark-adopt" }, [r.status === "采纳" ? "取消采纳" : "采纳"]);
+  adopt.addEventListener("click", () => toggleStatus(c, "采纳"));
+  const doubt = el("button", { type: "button", class: "btn-ghost", "data-testid": "mark-doubt" }, [r.status === "存疑" ? "取消存疑" : "存疑"]);
+  doubt.addEventListener("click", () => toggleStatus(c, "存疑"));
+  const wd = el("button", { type: "button", class: "btn-ghost", "data-testid": "mark-withdraw" }, [r.status === "撤销" ? "恢复" : "撤销"]);
+  wd.addEventListener("click", () => toggleWithdraw(c));
+  actions.append(open, adopt, doubt, wd);
+  card.append(actions);
+  card.append(el("p", { class: "muted", "data-testid": "status" }, [`学习者判断：${r.status}`]));
+  card.append(counterForm(c));
+  if (r.counters.length) {
+    const ul = el("ul", { class: "gap-quotes" });
+    ul.append(el("li", null, [el("strong", null, ["已核对的反证（程序已对照原页）"])]));
+    r.counters.forEach((k, i) => {
+      const li = el("li", { "data-testid": "counter-item", "data-revoked": String(k.revoked) }, [
+        el("span", { class: "gap-src" }, [`${k.paperName} · 第 ${k.page} 页 · ${k.at}${k.revoked ? " · 已撤回" : ""}`]),
+        el("q", null, [k.quote]),
+        el("p", { class: "muted" }, ["理由：" + k.reason]),
+      ]);
+      if (!k.revoked) {
+        const rv = el("button", { type: "button", class: "btn-ghost", "data-testid": "counter-revoke" }, ["撤回此反证"]);
+        rv.addEventListener("click", () => revokeCounter(card, i));
+        li.append(rv);
+      }
+      ul.append(li);
+    });
+    card.append(ul);
+  }
+  if (r.history.length) {
+    const details = el("details", { class: "history" }, [el("summary", null, [`历史记录（${r.history.length} 条，只追加）`])]);
+    details.append(el("ul", null, r.history.map((h) => el("li", null, [`${h.at} · ${h.action} · ${h.note}`]))));
+    card.append(details);
+  }
+  return card;
+}
+
+// 以卡片 + 判断状态生成 Markdown（只在本地生成与下载，不上传）。
+function buildMarkdown(cards) {
+  const out = [];
+  out.push("# 缺口与选题学习记录", "");
+  out.push(`生成时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`, "");
+  out.push("> 本文件由本地规则抽取生成。题目与建议是需要学习者判断的候选，不是已证实的研究结论。引文均取自导入文献的原页。", "");
+  cards.forEach((c, i) => {
+    const r = reviewOf(c.id);
+    out.push(`## ${i + 1}. ${c.title}`, "");
+    out.push(`- 类别：${GAP.KIND_TEXT[c.kind]}${c.supports.length ? "（同主题候选）" : "（单篇）"}`);
+    out.push(`- 学习者判断：${r.status}`);
+    out.push(`- 来源：${c.paper.name} · 第 ${c.page} 页`);
+    out.push(`- 原句：「${c.quote}」`);
+    out.push(`- 规则理由：这句是原文中的${GAP.KIND_TEXT[c.kind]}表述，题目由其中的限制或后续方向改写。`);
+    out.push(`- 建议（规则整理）：方法：${c.design.method}；样本：${c.design.sample}；指标：${c.design.metric}；下一步：${c.design.next}`);
+    out.push(`- 置信理由：${c.confidence.join("；")}`, "");
+    out.push("### 支持证据", "");
+    if (c.supports.length) for (const s of c.supports) out.push(`- 同主题候选（需判断）：${s.paperName} · 第 ${s.page} 页 · 共享词：${s.shared.join("、")} ·「${s.quote}」`);
+    else out.push("- 目前仅这一篇文献的原句支持。");
+    out.push("", "### 反证（已由程序核对原页）", "");
+    if (r.counters.some((k) => !k.revoked)) for (const k of r.counters.filter((x) => !x.revoked)) out.push(`- ${k.paperName} · 第 ${k.page} 页 ·「${k.quote}」 理由：${k.reason}`);
+    else out.push("- 无。");
+    out.push("", "### 历史记录", "");
+    if (r.history.length) for (const h of r.history) out.push(`- ${h.at} · ${h.action} · ${h.note}`);
+    else out.push("- 无。");
+    out.push("");
+  });
+  return out.join("\n");
+}
+
+function downloadMarkdown() {
+  const ok = papers.filter((p) => p.status === "ok");
+  const cards = GAP.buildCards(ok);
+  const md = buildMarkdown(GAP.rankCards(cards));
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "缺口与选题学习记录.md" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function renderGaps() {
+  const box = $("gaps");
+  box.replaceChildren();
+  const ok = papers.filter((p) => p.status === "ok");
+  if (!ok.length) {
+    box.append(el("p", { class: "muted", "data-testid": "gap-empty" }, ["导入可解析的 PDF 后，这里会按原页列出局限与未来研究句，并给出候选题目。"]));
+    return;
+  }
+  const cards = GAP.buildCards(ok);
+  const ranked = GAP.rankCards(cards);
+  const pages = ok.reduce((n, p) => n + p.pages.length, 0);
+  box.append(el("p", { class: "muted", "data-testid": "gap-stats" }, [`已扫描 ${pages} 页（${ok.length} 篇可解析），找到 ${cards.length} 条局限或未来研究原句，候选 ${cards.length} 条。`]));
+  const same = cards.filter((c) => c.supports.length).length;
+  box.append(el("p", { class: "muted", "data-testid": "cross-note" }, [same
+    ? `同主题候选 ${same} 条：只说明句子用词相近，是否属于同一缺口需你判断。`
+    : (ok.length >= 2 ? "跨篇：没有找到足够相近的同类表述，本工具不会拼凑跨篇结论。" : "至少需要 2 篇可解析文献，才能比较跨篇的同主题候选。")]));
+  const dl = el("button", { type: "button", class: "btn-ghost", "data-testid": "export-md" }, ["下载 Markdown 选题材料"]);
+  dl.addEventListener("click", downloadMarkdown);
+  box.append(dl);
+  for (const c of ranked.slice(0, view.shown)) box.append(cardEl(c));
+  if (ranked.length > view.shown) {
+    const more = el("button", { type: "button", class: "btn-ghost", "data-testid": "show-more" }, [`查看更多（还有 ${ranked.length - view.shown} 条）`]);
+    more.addEventListener("click", () => { view.shown += SHOW_STEP; renderGaps(); });
+    box.append(more);
+  } else if (view.shown > SHOW_STEP) {
+    const less = el("button", { type: "button", class: "btn-ghost" }, ["收起"]);
+    less.addEventListener("click", () => { view.shown = SHOW_STEP; renderGaps(); });
+    box.append(less);
+  }
+}
+
 function renderSummaryHint() {
   $("summary").textContent = papers.length ? "" : `最多 ${MAX_ITEMS} 篇；选择的 PDF 只在本页解析，不会上传。`;
 }
@@ -362,6 +582,7 @@ function render() {
   renderSummaryHint();
   renderList();
   renderCross();
+  renderGaps();
 }
 
 // ---------- 事件 ----------

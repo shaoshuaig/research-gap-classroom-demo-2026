@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>导入自己的文献 · AI 缺口挖掘助手演示</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="showcase.css">
 <link rel="stylesheet" href="upload.css">
 <script src="vendor/fflate.js"></script>
@@ -15,7 +16,7 @@
   <a class="btn-link" href="index.html">← 返回教学演示</a>
 </header>
 
-<div class="banner" role="note">本页在你的浏览器内解析 PDF，文件不会离开本机，也不会调用任何模型或后端。解析结果是规则整理的摘录和共现词，不是研究缺口结论。</div>
+<div class="banner" role="note"><strong>真实性质：</strong>本页在你的浏览器内解析你导入的 PDF，文件不离开本机，不调用任何模型或后端，不需要密钥。「研究缺口与选题」来自你文献中的原句，经规则筛选与逐字核验，是需要你判断的线索，不是已证实的结论。这与首页的教学演示（预置结论）不同。</div>
 
 <main class="up-layout">
   <section class="up-main" aria-labelledby="h-import">
@@ -43,6 +44,11 @@
       </div>
       <p id="viewer-quote" class="viewer-quote" data-testid="viewer-quote"></p>
       <iframe id="viewer-frame" title="PDF 原文预览" data-testid="viewer-frame" src="about:blank"></iframe>
+    </section>
+    <section class="gap-card-wrap" aria-labelledby="h-gaps" data-testid="gap-section">
+      <h3 id="h-gaps">研究缺口与选题（真实原文线索）</h3>
+      <p class="muted"><strong>真实性质：</strong>候选来自你导入文献的原句（局限与未来研究表述），逐句标注页码。题目与建议由规则改写，需要你判断；不是已证实的研究结论，也不会调用模型。采纳、存疑、反证与撤销只保存在本页，可下载 Markdown。</p>
+      <div id="gaps" data-testid="gaps"></div>
     </section>
     <section class="cross-card" aria-labelledby="h-cross">
       <h3 id="h-cross">跨篇共现词</h3>

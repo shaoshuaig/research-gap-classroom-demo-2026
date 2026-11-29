@@ -46,3 +46,16 @@
   .up-layout { grid-template-columns: 1fr; }
   .viewer-card iframe { min-height: 50vh; }
 }
+
+.gap-card-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 16px; }
+.gap-card-wrap h3 { margin: 0 0 6px; font-size: 17px; }
+#gaps h4 { margin: 14px 0 6px; font-size: 14px; color: var(--brand); }
+.gap-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: #fff; }
+.gap-card h3 { font-size: 15px; margin: 6px 0; }
+.gap-card q { display: block; font-size: 14px; background: #fff7c2; padding: 6px 8px; border-radius: 6px; margin: 6px 0; }
+.gap-src { font-size: 12px; color: var(--muted); margin: 0; }
+.gap-quotes { list-style: none; padding: 0; margin: 0; }
+.gap-quotes li { border-top: 1px dashed var(--line); padding: 6px 0; }
+.gap-quotes q { display: block; }
+.warn { color: var(--warn); background: var(--warn-bg); padding: 4px 8px; border-radius: 6px; font-size: 13px; }
+.pill { font-size: 12px; background: var(--brand-soft); color: var(--brand); padding: 2px 8px; border-radius: 999px; }
