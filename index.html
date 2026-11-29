@@ -25,13 +25,17 @@ function claimKey(c) {
 }
 function logFor(c) {return reviewLogs.get(claimKey(c)) || [];}
 function activeJudgments(log) {
-  const active=new Map();
+  const stacks=new Map();
   for(const record of log) {
-    if(record.action==="撤销")active.delete(record.key);
-    else active.set(record.key,record);
+    if(!stacks.has(record.key))stacks.set(record.key,[]);
+    const stack=stacks.get(record.key);
+    if(record.action==="撤销")stack.pop();
+    else stack.push(record);
   }
-  return Array.from(active.values());
+  return Array.from(stacks.values()).filter(stack=>stack.length).map(stack=>stack[stack.length-1]);
 }
+function supportIds(c) {return Array.isArray(c.evidence)?c.evidence:[];}
+
 function locationCheck(i,e) {
   const doc=result.documents[i], page=e?.page, start=e?.start, quote=e?.quote;
   if(!doc || !Number.isInteger(page) || page<1 || page>doc.pages.length) return "来源页缺失";
@@ -59,23 +63,30 @@ function gapType(c, refs) {
   return c.kind==="跨篇线索"?"跨文献比较":"证据不足";
 }
 function evaluate(c, log=logFor(c)) {
-  const refs=(c.evidence||[]).map(id=>verifiedSource(id,c.kind==="跨篇线索"?undefined:c.doc));
+  const ids=supportIds(c);
+  const refs=ids.map(id=>verifiedSource(id,c.kind==="跨篇线索"?undefined:c.doc));
   const count=refs.filter(r=>r.ok).length;
   const sources=new Set(refs.filter(r=>r.ok).map(r=>result.documents[r.i].fingerprint)).size;
   const intact=refs.length>0 && count===refs.length;
   const decisions=activeJudgments(log);
   const confirmed=decisions.filter(entry=>entry.action==="成立");
-  const grade=!intact || confirmed.length?"低":sources>=2?"高":"中";
-  const baseline=sources>=2?"高":sources===1?"中":"低";
+  const wording=refs.filter(r=>r.ok).map(r=>r.e.quote.normalize("NFKC").toLowerCase().replace(/\s+/gu," ").trim());
+  const sameQuestion=sources>=2 && new Set(wording).size===1 && wording[0].length>=12
+    && /是否|能否|何种|如何|为何|why\b|whether\b|how\b|[?？]/iu.test(wording[0]);
+  const grade=!intact || confirmed.length?"低":sameQuestion?"高":"中";
   const trace=intact?"全部可回溯":"回溯失败";
   const state=confirmed.length?"反证成立":decisions.length?"已排除所选反证":"尚未人工核验";
   const reasons=[];
   if(!intact)reasons.push("支持引文不完整或定位失败，暂停采用该线索");
   if(confirmed.length)reasons.push("已人工确认 "+confirmed.length+" 条反证，需改写或搁置该候选缺口");
-  if(!reasons.length)reasons.push(sources>=2?"多份不同文献的引文均可逐字定位":"支持引文可逐字定位，目前仅来自单篇文献");
-  const expanded=decisions.some(entry=>c.evidence.some(id=>!entry.coverage.includes(id)));
+  if(!reasons.length) {
+    if(sameQuestion)reasons.push("多篇引文均可逐字定位，且完整引文以相同措辞提出具体问题；仍须核实研究是否独立");
+    else if(sources>=2)reasons.push("多篇引文均可定位，但仅按共同主题归组，尚需核实研究对象、指标和范围是否一致");
+    else reasons.push("支持引文可逐字定位，目前仅来自单篇文献");
+  }
+  const expanded=decisions.some(entry=>ids.some(id=>!entry.coverage.includes(id)));
   if(expanded)reasons.push("追加批次扩展了支持证据，既有判断保留，请复核新增来源");
-  return {grade,baseline,refs,trace,state,expanded,type:gapType(c,refs),why:reasons.join("。")+"。", count,
+  return {grade,refs,trace,state,expanded,type:gapType(c,refs),why:reasons.join("。")+"。", count,
     conclusion:confirmed.length || !intact?"降级 · 暂缓采用":"候选 · 待研究验证"};
 }
 function claimCard(c) {
@@ -85,7 +96,7 @@ function claimCard(c) {
   badges.append(node("span","缺口类型 · "+a.type),node("span","证据置信度 · "+a.grade,"grade grade-"+a.grade),
     node("span",a.trace+" "+a.count+"/"+a.refs.length,"trace-state"),node("span",a.state,"review-state"));
   card.append(badges,node("p",a.conclusion+"。"+a.why,"review-note"),node("small","缺口线索"),node("blockquote",c.gap));
-  for(const [n,id] of c.evidence.entries()){
+  for(const [n,id] of supportIds(c).entries()){
     const r=a.refs[n];
     card.append(r.ok?source(id):node("span",id+" · "+r.why,"source-error"));
   }
@@ -167,20 +178,20 @@ function saveReview(action, previous) {
   if(!reason){el("review-message").textContent="请填写判断理由后再提交。";el("review-reason").focus();return;}
   if(action!=="撤销" && locationCheck(p.i,p)){el("review-message").textContent="所选原句无法回溯，不能登记判断。";return;}
   const log=logFor(c), key=anchorKey(p), before=evaluate(c,log);
-  const entry={action,p,key,reason,before:before.grade,coverage:[...c.evidence],time:new Date().toLocaleString("zh-CN")};
+  const entry={action,p,key,reason,before:before.grade,coverage:[...supportIds(c)],time:new Date().toLocaleString("zh-CN")};
   log.push(entry);entry.after=evaluate(c,log).grade;
   reviewLogs.set(claimKey(c),log);clearSelection();render();refreshReview();
   el("review-message").textContent="已登记："+action+"。";
 }
 function exportReviews() {
   const lines=["# 研究缺口核验摘要","",new Date().toLocaleString("zh-CN")+" · "+result.documents.length+" 篇文献",
-    "","置信度描述当前语料对候选缺口的支撑：高为至少两篇文献且引用全部可回溯，中为单篇可回溯，低为引用失效或反证成立。高等级不能证明研究创新性。"];
+    "","置信度描述当前语料对候选缺口的支撑：高为多篇可回溯的完整引文以相同措辞提出具体问题，中为单篇可回溯或多篇仅有共同主题，低为引用失效或反证成立。高等级不能证明研究创新性。"];
   for(const c of result.cards){
     const a=evaluate(c);
     lines.push("","## "+c.title,"",c.kind+" · "+a.type+" · "+a.conclusion,
       "","证据置信度："+a.grade+"。"+a.why,"","原文核验："+a.trace+"；人工核验："+a.state,"","### 支持引文");
     a.refs.forEach((r,n)=>{
-      lines.push("",c.evidence[n]+" · "+(r.e?locationLabel({i:r.i,page:r.e.page}):"来源缺失")+" · "+(r.ok?"逐字一致":r.why));
+      lines.push("",supportIds(c)[n]+" · "+(r.e?locationLabel({i:r.i,page:r.e.page}):"来源缺失")+" · "+(r.ok?"逐字一致":r.why));
       if(r.e)lines.push("",r.e.quote);
     });
     lines.push("","### 反证与人工判断");
