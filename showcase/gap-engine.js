@@ -107,8 +107,8 @@ export function proposeTitle(hit, docName) {
     }
     if (hit.kind === "limit") {
       const m = /(?:局限在于|局限性在于|局限性包括|受限于|仅限于|样本仅限于?|限于)[，,：:]?\s*(.{4,140}?)(?:[。；;]|$)/.exec(s);
-      const lim = m ? clip(m[1], 90) : "";
-      if (!lim) return `如何检验${obj ? "《" + obj + "》中" : ""}这项限制对结果的影响？——${clip(s, 76)}`;
+      const lim = m ? clip(m[1].split(/[，,；;]/)[0], 74) : "";
+      if (!lim) return "";
       return obj ? `在${lim}之外，${obj}的结论是否仍然成立？` : `在${lim}之外，这一发现是否仍然成立？`;
     }
     const m = /(?:尚不清楚|仍不清楚|尚缺乏|鲜有研究|研究不足|尚未.{0,12}?(?:研究|检验|探讨|明确))[，,：:]?\s*(.{4,140}?)(?:[。；;]|$)/.exec(s);
@@ -119,7 +119,7 @@ export function proposeTitle(hit, docName) {
   // 英文原句：题目全部英文，不混入中文对象。
   if (hit.kind === "future") {
     const m = /future (?:research|studies|work|investigations?)\s+(?:could|should|may|might|can|needs? to|will|must)\s+(?:also\s+)?(.{5,160}?)(?:[.;]|$)/i.exec(s);
-    if (m) return `What research design could ${clip(m[1], 140)}?`;
+    if (m) return `How can researchers ${clip(m[1].replace(/^(?:seek|aim|try) to /i, ""), 140)}?`;
     const direction = s.match(/(?:^|[,;:]\s*)([A-Za-z][^.;]{10,145}?)\s+is (?:an? |one )?(?:important |promising |key )?(?:direction|avenue|priority) for/i);
     if (direction) return `How could researchers investigate ${direction[1].trim().replace(/[?.]+$/, "")}?`;
     // A general call for more work does not identify a researchable question.
