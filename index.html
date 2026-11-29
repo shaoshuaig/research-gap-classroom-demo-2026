@@ -1,0 +1,268 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>研隙 · 文献工作台</title><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><style>:root{--paper:#f7f6f1;--ink:#252e29;--line:#d9dad1;--moss:#244f40;--accent:#aa4e2e;--muted:#626c63;color:var(--ink);background:var(--paper);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,select,.drop{cursor:pointer}button{color:inherit}button:disabled{cursor:default;opacity:.48}button:focus-visible,a:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid #b67f58;outline-offset:4px}[hidden]{display:none!important}header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw}.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:bold}.symbol{background:var(--moss);color:white;width:36px;height:36px;display:grid;place-items:center;border-radius:7px}.rule{height:19px;border-left:1px solid #bfc4ba;margin:0 4px}.brand-sub,.local{font-size:13px;color:var(--muted);font-weight:500}.local i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#568663;margin:0 6px}
+main{max-width:1380px;padding:0 5vw 64px;margin:auto}.hero{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:38px 0 32px;gap:24px}.eyebrow{font:600 11px/1.2 monospace;color:var(--accent);letter-spacing:.17em;margin:0 0 16px}h1,h2,h3,p{margin:0}h1{font:600 clamp(32px,4.3vw,60px)/1.25 "Songti SC","STSong",serif;letter-spacing:-.04em}.intro{margin-top:14px;color:var(--muted);font-size:15px}.print{position:relative;width:178px;height:104px;flex:none;overflow:hidden}.print div{position:absolute;width:93px;height:89px;background:repeating-linear-gradient(transparent 0px 9px,#a1ab98 10px,transparent 11px) center/63% 53% no-repeat,#e9ebdf;border:1px solid #89987f;transform:skewY(-9deg);top:11px;left:9px}.print div:nth-child(2){left:39px;top:9px;background-color:#d7decd}.print div:last-child{left:69px;top:7px;background-color:#e4e9de;border-top:6px solid var(--moss)}
+.grid{display:grid;grid-template-columns:minmax(245px,30%) minmax(0,1fr);gap:46px;padding-top:32px}aside{border-right:1px solid var(--line);padding-right:30px}h2{font-size:22px;font-family:"Songti SC",serif}.hint,.empty p,.card small,.pager,.reader-head small{color:var(--muted);font-size:13px;line-height:1.7}.hint{margin:8px 0 16px}.drop{position:relative;display:flex;align-items:center;flex-direction:column;gap:7px;border:1px dashed #9eaa9c;border-radius:9px;padding:20px 8px;background:#eff1e8}.drop.hover,.drop:hover{background:#e4eadb}.drop b{color:var(--moss);font-size:25px;font-weight:400}.drop strong{font-size:14px}.drop small{color:var(--muted);font-size:12px}.drop input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.example,.primary,.source-btn,.pager button,.reader-head button{border:0}.example{background:none;padding:9px 0;color:var(--moss);font-size:14px}.example span,.primary span{margin-left:8px}.options{border-top:1px solid var(--line);margin-top:15px;padding-top:18px}.options label{font-size:13px;display:block;color:var(--muted)}select,#model{width:100%;border:1px solid var(--line);border-radius:6px;padding:9px;background:#fff;margin:6px 0 10px}.primary{background:var(--moss);color:white;border-radius:6px;width:100%;padding:12px;font-weight:600}.local-hint{text-align:center;font-size:12px}.section-head{display:flex;justify-content:space-between;align-items:center}.section-head span,.card-label{color:var(--accent);font:600 12px/1.5 system-ui}.empty{min-height:265px;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;border:1px solid var(--line);border-radius:10px;background:#fafaf6;padding:16px}.folio{border:1px solid #9faa95;background:#edf0e5;color:var(--moss);font:36px/50px Georgia;width:44px;transform:rotate(-6deg)}h3{font-size:18px}.empty p{line-height:1.9}#status{font-size:14px;color:var(--moss);margin:12px 0}#queue{list-style:none;padding:0;margin:8px 0}#queue li{display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:13px;border-bottom:1px solid var(--line);padding:7px 0;overflow-wrap:anywhere}#queue button,.reader-head button{background:transparent;border:0;font-size:20px}#issues p{margin:8px 0;background:#f5e8dc;padding:10px;color:#714024;font-size:13px}nav{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);margin:16px 0}nav button{background:transparent;border:0;padding:8px 2px;color:var(--muted)}nav .active{border-bottom:2px solid var(--moss);color:var(--moss);font-weight:650}.card{padding:18px;border:1px solid var(--line);background:#fffef9;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}.card h3{font-size:17px;line-height:1.65;margin:7px 0}.card blockquote{margin:10px 0;border-left:2px solid #8c9e86;padding-left:12px;font-size:14px;line-height:1.7;white-space:pre-line}.source-btn,.pager button{background:#e9eee5;padding:6px 9px;border-radius:4px;color:var(--moss);font-size:13px;margin:4px 6px 2px 0}.reader-head,.pager{display:flex;align-items:center;gap:12px}.reader-head{justify-content:space-between}.reader-head h2{overflow-wrap:anywhere;font-size:20px}.pager{flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0}.pager a{color:var(--moss)}dialog{width:min(760px,93vw);border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--paper);max-height:88vh}dialog::backdrop{background:#18251ec0}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;font:15px/1.9 system-ui;max-height:55vh;overflow:auto}mark{background:#f2d399}body:has(dialog[open]){overflow:hidden}
+@media(max-width:720px){header{height:60px}.hero{padding:26px 0}.print{display:none}.grid{grid-template-columns:1fr;gap:25px;padding-top:22px}aside{border:0;padding:0}.local-hint{margin-bottom:0}.empty{min-height:220px}}
+
+.result-actions,.assessments{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.result-actions{justify-content:flex-end}.assessments{margin:9px 0}.assessments span{font:12px/1.5 system-ui;background:#edf0e8;border:1px solid #d5dbd0;border-radius:4px;padding:2px 7px}.assessments .grade-低,.source-error{background:#f7e6d8;color:#74391e}.source-error{font-size:13px;display:inline-block;padding:5px;margin:4px}.review-action{font-weight:600}.review-note,#review-message{font-size:13px;line-height:1.7;color:var(--muted);margin:8px 0 12px}#review-dialog{max-height:85vh;overflow:auto}#review-dialog label,#review-dialog h3{font-size:14px}#review-dialog form,#review-decision{background:#eeefe8;padding:12px;border-radius:6px;margin:12px 0}#review-dialog textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:4px;resize:vertical;padding:7px;margin:5px 0}.match-row,.judgment{padding:10px 2px;border-bottom:1px solid var(--line);font-size:13px}.match-row label{cursor:pointer;display:block}.match-row label span{display:block;padding:5px 0;white-space:pre-wrap}.judgment p,.judgment small{display:block;margin:6px 0}.judgment blockquote{margin:6px 0;padding-left:12px;border-left:2px solid var(--moss);white-space:pre-wrap}#review-matches{max-height:30vh;overflow:auto}#review-dialog button{margin-right:4px}
+</style></head>
+<body><header><div class="brand"><span class="symbol" aria-hidden="true">▧</span>研隙 <span class="rule"></span><span class="brand-sub">研究工作台</span></div><span class="local"><i></i> 教学示例</span></header>
+<main><section class="hero"><div><p class="eyebrow">LITERATURE WORKBENCH</p><h1>研究缺口挖掘助手</h1><p class="intro">从一组文献中，找到有原文依据的研究问题。</p></div><div class="print" aria-hidden="true"><div></div><div></div><div></div></div></section>
+<div class="grid"><aside><h2>课堂演示</h2><p>两篇虚构材料讨论同一批工人接受人工智能培训后的就业留存率。先读早期调查提出的疑问，再用后续追踪检验它。</p><button id="demo-load" class="primary">打开教学案例 →</button><p class="hint">在第一条选题中选择“核验反证”，搜索“匹配面板”。比较两份材料的研究对象和指标后，登记判断理由。</p><p class="hint">可在浏览器中导出核验摘要。自备文献请在本机完整版中导入。</p></aside>
+<section class="results"><div class="section-head"><h2>分析结果</h2><div class="result-actions"><span id="stats">等待导入</span><button id="export-review" class="source-btn" hidden>导出核验摘要 ↓</button></div></div><p id="status" role="status"></p><div id="issues"></div><nav id="tabs" hidden aria-label="分析结果视图"><button data-tab="topics" class="active">研究选题</button><button data-tab="evidence">证据摘录</button><button data-tab="sources">文献原文</button></nav><div id="output"><div class="empty"><div class="folio" aria-hidden="true">¶</div><h3>等待打开教学案例</h3><p>点击左侧按钮，查看两篇示例文献的离线分析结果。</p></div></div></section></div></main>
+<dialog id="review-dialog" aria-labelledby="review-title">
+<div class="reader-head"><div><small>反证核验</small><h2 id="review-title"></h2></div><button id="review-close" aria-label="关闭反证核验">×</button></div>
+<p id="review-summary" class="review-note"></p>
+<form id="review-search-form"><label for="review-mode">定位方式</label><select id="review-mode"><option value="search">关键词查找原文句子</option><option value="quote">粘贴原文逐字定位</option></select><label for="review-query">查找内容</label><textarea id="review-query" rows="2" placeholder="输入关键词，或切换定位方式后粘贴原句" required></textarea><button id="review-search" type="submit" class="source-btn">在当前文献中查找</button></form>
+<div id="review-matches"></div><p id="review-message" role="status"></p>
+<div id="review-decision" hidden><label for="review-reason">判断理由</label><textarea id="review-reason" rows="2" placeholder="对照研究对象、情境和指标，说明它为何成立或可排除。"></textarea><button id="review-confirm" class="source-btn">确认反证成立</button><button id="review-exclude" class="source-btn">排除此反证</button></div>
+<h3>判断记录</h3><div id="review-history"></div>
+</dialog><dialog id="reader"><div class="reader-head"><div><small>原文核对</small><h2 id="docname"></h2></div><button id="close" aria-label="关闭原文">×</button></div><div class="pager"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button><a id="original" target="_blank" rel="noopener">打开原始 PDF ↗</a></div><pre id="page-text"></pre></dialog><script>"use strict";
+
+const reviewLogs = new Map();
+let reviewingKey, selectedPassage;
+function claimKey(c) {
+  return c.kind==="跨篇线索" ? JSON.stringify(["cross",c.topic,c.signalKind]) : JSON.stringify(["single",c.doc,c.kind]);
+}
+function logFor(c) {return reviewLogs.get(claimKey(c)) || [];}
+function activeJudgments(log) {
+  const active=new Map();
+  for(const record of log) {
+    if(record.action==="撤销")active.delete(record.key);
+    else active.set(record.key,record);
+  }
+  return Array.from(active.values());
+}
+function locationCheck(i,e) {
+  const doc=result.documents[i], page=e?.page, start=e?.start, quote=e?.quote;
+  if(!doc || !Number.isInteger(page) || page<1 || page>doc.pages.length) return "来源页缺失";
+  if(typeof quote!=="string" || !quote.trim())return "引文为空";
+  if(!Number.isInteger(start) || start<0)return "字符位置无效";
+  const text=doc.pages[page-1];
+  if(typeof text!=="string" || Array.from(text).slice(start,start+Array.from(quote).length).join("")!==quote)return "原文与引文位置不符";
+  return "";
+}
+function verifiedSource(id,owner) {
+  const ref=originals.get(id);
+  if(!ref)return {ok:false,why:"找不到该引用"};
+  if(ref.ambiguous || id!=="D"+(ref.i+1)+"-E"+(ref.n+1) || (owner!==undefined && owner!==ref.i))return {...ref,ok:false,why:"引用编号与来源不符"};
+  const why=locationCheck(ref.i,ref.e);
+  return {...ref,ok:!why,why};
+}
+function gapType(c, refs) {
+  const text=refs.filter(r=>r.ok).map(r=>r.e.quote).join(" ");
+  for(const [type,re] of [
+    ["时间范围",/长期|长期追踪|十二个月|longitudinal|long.term/i],
+    ["样本与情境",/样本|地区|区域|情境|地理|sample|region|population/i],
+    ["方法与测量",/测量|方法|因果识别|横截面|method|measur|causal/i],
+    ["机制与解释",/机制|机理|mechanism|pathway/i]
+  ]) if(re.test(text))return type;
+  return c.kind==="跨篇线索"?"跨文献比较":"证据不足";
+}
+function evaluate(c, log=logFor(c)) {
+  const refs=(c.evidence||[]).map(id=>verifiedSource(id,c.kind==="跨篇线索"?undefined:c.doc));
+  const count=refs.filter(r=>r.ok).length;
+  const sources=new Set(refs.filter(r=>r.ok).map(r=>result.documents[r.i].fingerprint)).size;
+  const intact=refs.length>0 && count===refs.length;
+  const decisions=activeJudgments(log);
+  const confirmed=decisions.filter(entry=>entry.action==="成立");
+  const grade=!intact || confirmed.length?"低":sources>=2?"高":"中";
+  const baseline=sources>=2?"高":sources===1?"中":"低";
+  const trace=intact?"全部可回溯":"回溯失败";
+  const state=confirmed.length?"反证成立":decisions.length?"已排除所选反证":"尚未人工核验";
+  const reasons=[];
+  if(!intact)reasons.push("支持引文不完整或定位失败，暂停采用该线索");
+  if(confirmed.length)reasons.push("已人工确认 "+confirmed.length+" 条反证，需改写或搁置该候选缺口");
+  if(!reasons.length)reasons.push(sources>=2?"多份不同文献的引文均可逐字定位":"支持引文可逐字定位，目前仅来自单篇文献");
+  const expanded=decisions.some(entry=>c.evidence.some(id=>!entry.coverage.includes(id)));
+  if(expanded)reasons.push("追加批次扩展了支持证据，既有判断保留，请复核新增来源");
+  return {grade,baseline,refs,trace,state,expanded,type:gapType(c,refs),why:reasons.join("。")+"。", count,
+    conclusion:confirmed.length || !intact?"降级 · 暂缓采用":"候选 · 待研究验证"};
+}
+function claimCard(c) {
+  const a=evaluate(c), card=node("article",undefined,"card");card.dataset.claim=claimKey(c);
+  card.append(node("div",c.kind+"  /  "+(c.enhanced?"模型拟题":"离线拟题"),"card-label"),node("h3",c.title));
+  const badges=node("div",undefined,"assessments");
+  badges.append(node("span","缺口类型 · "+a.type),node("span","证据置信度 · "+a.grade,"grade grade-"+a.grade),
+    node("span",a.trace+" "+a.count+"/"+a.refs.length,"trace-state"),node("span",a.state,"review-state"));
+  card.append(badges,node("p",a.conclusion+"。"+a.why,"review-note"),node("small","缺口线索"),node("blockquote",c.gap));
+  for(const [n,id] of c.evidence.entries()){
+    const r=a.refs[n];
+    card.append(r.ok?source(id):node("span",id+" · "+r.why,"source-error"));
+  }
+  const action=btn("核验反证",()=>openReview(c));action.classList.add("review-action");card.append(action);
+  return card;
+}
+function currentClaim(){return result.cards.find(c=>claimKey(c)===reviewingKey);}
+function openReview(c) {
+  reviewingKey=claimKey(c);selectedPassage=null;
+  el("review-title").textContent=c.title;el("review-query").value="";el("review-reason").value="";
+  el("review-matches").replaceChildren();el("review-message").textContent="";el("review-decision").hidden=true;
+  el("review-mode").value="search";
+  refreshReview();el("review-dialog").showModal();
+}
+function locationLabel(p) {return result.documents[p.i].name+" · 第 "+p.page+" 页";}
+function anchorKey(p){return JSON.stringify([p.i,p.page,p.start,p.quote]);}
+function refreshReview() {
+  const c=currentClaim(), log=logFor(c), a=evaluate(c,log);
+  el("review-summary").textContent="证据置信度 "+a.grade+" · "+a.trace+" · "+a.state+"。"+a.why;
+  const box=el("review-history");box.replaceChildren();
+  if(!log.length){box.append(node("p","尚无判断记录。","review-note"));return;}
+  const active=new Set(activeJudgments(log));
+  for(const entry of [...log].reverse()){
+    const row=node("div",undefined,"judgment");
+    row.append(node("strong",entry.action+" · "+entry.before+" → "+entry.after),node("p",entry.reason),
+      node("blockquote",entry.p.quote),btn(locationLabel(entry.p)+" ↗",()=>read(entry.p.i,entry.p.page,entry.p)),
+      node("small",entry.time+" · 判断时支持引用 "+entry.coverage.join("、")));
+    if(active.has(entry))row.append(btn("撤销判断",()=>saveReview("撤销",entry)));
+    box.append(row);
+  }
+}
+function findPassages(query,exact) {
+  const found=[], seen=new Set(), max=40;
+  for(const [i,doc] of result.documents.entries()){
+    for(const [p,text] of doc.pages.entries()){
+      let at=-1;
+      while((at=text.indexOf(query,at+1))>=0) {
+        let start=at,end=at+query.length;
+        if(!exact) {
+          while(start>0 && at-start<100 && !/[。！？!?；;.\n]/u.test(text[start-1]))start--;
+          while(end<text.length && end-at-query.length<160 && !/[。！？!?；;.\n]/u.test(text[end]))end++;
+          if(end<text.length && /[。！？!?；;.]/u.test(text[end]))end++;
+        }
+        const raw=text.slice(start,end), quote=exact?raw:raw.trim();
+        start+=raw.indexOf(quote);
+        const passage={i,page:p+1,start:Array.from(text.slice(0,start)).length,quote};
+        const key=anchorKey(passage);
+        if(!seen.has(key)){seen.add(key);found.push(passage);}
+        if(found.length===max)return found;
+      }
+    }
+  }
+  return found;
+}
+function clearSelection() {
+  selectedPassage=null;el("review-matches").replaceChildren();el("review-decision").hidden=true;
+  el("review-reason").value="";el("review-message").textContent="";
+}
+function searchReview(event) {
+  event.preventDefault();clearSelection();
+  const raw=el("review-query").value, exact=el("review-mode").value==="quote";
+  const query=exact?raw:raw.trim();
+  if(Array.from(query.trim()).length<2){el("review-message").textContent="请输入至少两个字符。";return;}
+  const matches=findPassages(query,exact);
+  el("review-message").textContent=matches.length?("找到 "+matches.length+(matches.length===40?" 条（结果上限，可缩小查找范围）。":" 条可定位原文。")+"请选择并判断它能否反驳此缺口。"):"当前文献中没有逐字匹配，无法登记为反证。";
+  const panel=el("review-matches");
+  for(const p of matches){
+    const row=node("div",undefined,"match-row"), label=node("label"), radio=node("input");
+    radio.type="radio";radio.name="review-match";
+    radio.onchange=()=>{selectedPassage=p;el("review-decision").hidden=false;el("review-reason").value="";};
+    label.append(radio,node("strong",locationLabel(p)),node("span",p.quote));
+    row.append(label,btn("查看原文 ↗",()=>read(p.i,p.page,p)));panel.append(row);
+  }
+}
+function saveReview(action, previous) {
+  const c=currentClaim(), p=previous?.p||selectedPassage;
+  if(!p)return;
+  const reason=action==="撤销"?"用户撤销了先前的「"+previous.action+"」判断。":el("review-reason").value.trim();
+  if(!reason){el("review-message").textContent="请填写判断理由后再提交。";el("review-reason").focus();return;}
+  if(action!=="撤销" && locationCheck(p.i,p)){el("review-message").textContent="所选原句无法回溯，不能登记判断。";return;}
+  const log=logFor(c), key=anchorKey(p), before=evaluate(c,log);
+  const entry={action,p,key,reason,before:before.grade,coverage:[...c.evidence],time:new Date().toLocaleString("zh-CN")};
+  log.push(entry);entry.after=evaluate(c,log).grade;
+  reviewLogs.set(claimKey(c),log);clearSelection();render();refreshReview();
+  el("review-message").textContent="已登记："+action+"。";
+}
+function exportReviews() {
+  const lines=["# 研究缺口核验摘要","",new Date().toLocaleString("zh-CN")+" · "+result.documents.length+" 篇文献",
+    "","置信度描述当前语料对候选缺口的支撑：高为至少两篇文献且引用全部可回溯，中为单篇可回溯，低为引用失效或反证成立。高等级不能证明研究创新性。"];
+  for(const c of result.cards){
+    const a=evaluate(c);
+    lines.push("","## "+c.title,"",c.kind+" · "+a.type+" · "+a.conclusion,
+      "","证据置信度："+a.grade+"。"+a.why,"","原文核验："+a.trace+"；人工核验："+a.state,"","### 支持引文");
+    a.refs.forEach((r,n)=>{
+      lines.push("",c.evidence[n]+" · "+(r.e?locationLabel({i:r.i,page:r.e.page}):"来源缺失")+" · "+(r.ok?"逐字一致":r.why));
+      if(r.e)lines.push("",r.e.quote);
+    });
+    lines.push("","### 反证与人工判断");
+    if(!logFor(c).length)lines.push("","尚无人工记录。");
+    for(const r of logFor(c))lines.push("",r.time+" · "+r.action+" · "+r.before+" → "+r.after,
+      "",locationLabel(r.p),"",r.p.quote,"","判断理由："+r.reason,"","判断时支持引用："+r.coverage.join("、"));
+  }
+  const url=URL.createObjectURL(new Blob([lines.join("\n")+"\n"],{type:"text/markdown;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="研究缺口核验摘要.md";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  el("review-close").onclick=()=>el("review-dialog").close();
+  el("review-search-form").onsubmit=searchReview;
+  el("review-mode").onchange=clearSelection;el("review-query").oninput=clearSelection;
+  el("review-confirm").onclick=()=>saveReview("成立");el("review-exclude").onclick=()=>saveReview("排除");
+  el("export-review").onclick=exportReviews;
+});
+
+"use strict";
+const el = id => document.getElementById(id);
+const node = (tag, value, cls) => {
+  const n = document.createElement(tag);
+  if (value !== undefined) n.textContent = value;
+  if (cls) n.className = cls;
+  return n;
+};
+let files = [], submitted = [], result = null, tab = "topics", busy = false;
+const fingerprints = new Set();
+let importIssues=[];
+let readerDoc, readerPage, focusEvidence, pdfUrl;
+const originals = new Map();
+const reader = el("reader");
+function btn(text, fn) {const b=node("button",text,"source-btn");b.onclick=fn;return b;}
+function source(id) {
+  const ref=verifiedSource(id);
+  if(!ref.ok)return node("span",id+" · "+ref.why,"source-error");
+  const {e,i}=ref, d=result.documents[i];
+  const pos=/\.pdf$/i.test(d.name)?"第 "+e.page+" 页":"正文";
+  return btn(d.name+" · "+pos+" ↗",()=>read(i,e.page,e));
+}
+function render() {
+  const out=el("output");out.replaceChildren();el("tabs").hidden=false;
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.setAttribute("aria-pressed",b.dataset.tab===tab);});
+  el("export-review").hidden=!result.cards.length;
+  el("stats").textContent=result.documents.length+" 篇文献 · "+originals.size+" 条证据";
+  if (tab==="topics") {
+    for (const c of result.cards) {
+      out.append(claimCard(c));
+    }
+  } else if (tab==="evidence") {
+    for (const [id,{e}] of originals) {
+      const card=node("article",undefined,"card");card.append(node("small",id+" · "+e.kind),node("blockquote",e.quote),source(id));out.append(card);
+    }
+  } else {
+    result.documents.forEach((d,i)=>{const card=node("article",undefined,"card");card.append(node("h3",d.name),node("small",d.pages.length+" 页 · "+d.evidence.length+" 条证据 "),btn("阅读原文 ↗",()=>read(i,1,null)));out.append(card);});
+  }
+  if (!out.children.length) {
+    const box=node("div",undefined,"empty");
+    box.append(node("h3",result.documents.length?"未找到明确的缺口证据":"暂无可分析文献"),node("p",result.documents.length?"当前文献中未识别到明确的局限或后续研究表述。可以阅读原文，或补充相关文献。":"请检查文件提示后重试。"));out.append(box);
+  }
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
+function read(i,p,e) {readerDoc=i;readerPage=p;focusEvidence=e;reader.showModal();drawPage();}
+function drawPage(){
+  const d=result.documents[readerDoc], txt=d.pages[readerPage-1];
+  el("docname").textContent=d.name;el("page").textContent=readerPage+" / "+d.pages.length;
+  el("prev").disabled=readerPage===1;el("next").disabled=readerPage===d.pages.length;
+  const panel=el("page-text");panel.replaceChildren();
+  if(focusEvidence && focusEvidence.page===readerPage){
+    const chars=Array.from(txt);
+    const start=focusEvidence.start,end=start+Array.from(focusEvidence.quote).length;
+    const mark=node("mark",chars.slice(start,end).join(""));
+    panel.append(chars.slice(0,start).join(""),mark,chars.slice(end).join(""));
+    requestAnimationFrame(()=>mark.scrollIntoView({block:"center"}));
+  } else {panel.textContent=txt||"本页没有可抽取的文字。";panel.scrollTop=0;}
+  const file=submitted[d.inputIndex], a=el("original");
+  a.hidden=!/\.pdf$/i.test(d.name);if(!a.hidden){
+    if(!pdfUrl)pdfUrl=URL.createObjectURL(new Blob([file],{type:"application/pdf"}));a.href=pdfUrl+"#page="+readerPage;
+  }
+}
+el("close").onclick=()=>reader.close();
+reader.onclose=()=>{if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=null;};
+el("prev").onclick=()=>{readerPage--;drawPage();};el("next").onclick=()=>{readerPage++;drawPage();};
+
+el("demo-load").onclick=()=>{result={"documents":[{"name":"示例 A · 技能与就业.txt","fingerprint":"66c2e28003b58065ce14f4e3a80ceb1a7a3c21b177ad9224e9b87f1d9847bef4","pages":["演示材料 A · 城市劳动者技能调查（虚构课堂语料）\n\n本文关注 2024 年甲市制造业劳动者。对同一批工人，尚不清楚人工智能技能培训是否提高十二个月就业留存率。现有横截面访谈仅观察到培训当月的就业情况。"],"evidence":[{"page":1,"quote":"对同一批工人，尚不清楚人工智能技能培训是否提高十二个月就业留存率。","start":48,"kind":"待解问题","id":"D1-E1"}],"inputIndex":0},{"name":"示例 B · 培训跟踪.txt","fingerprint":"fd7e49150e35d7b113f929df0c537dca2e167ed6c068b52484e552c3a13380ee","pages":["演示材料 B · 同批工人追踪（虚构课堂语料）\n\n匹配面板覆盖 2024 年甲市制造业同一批工人，培训组与对照组采用相同的十二个月就业留存率指标，估计结果显示人工智能技能培训提高了就业留存率。对同一批工人，尚不清楚人工智能技能培训是否影响十二个月后的工资增长。"],"evidence":[{"page":1,"quote":"对同一批工人，尚不清楚人工智能技能培训是否影响十二个月后的工资增长。","start":96,"kind":"待解问题","id":"D2-E1"}],"inputIndex":1}],"cards":[{"kind":"待解问题","gap":"对同一批工人，尚不清楚人工智能技能培训是否提高十二个月就业留存率。","title":"人工智能技能培训是否提高十二个月就业留存率？","evidence":["D1-E1"],"topic":"人工智能与就业","doc":0},{"kind":"待解问题","gap":"对同一批工人，尚不清楚人工智能技能培训是否影响十二个月后的工资增长。","title":"人工智能技能培训是否影响十二个月后的工资增长？","evidence":["D2-E1"],"topic":"人工智能与就业","doc":1},{"kind":"跨篇线索","signalKind":"待解问题","gap":"多篇原文同时提及人工智能与就业并含有待解问题表述；是否属于同一缺口，仍需逐篇比较。","title":"人工智能与就业：多篇文献提到的待解问题是否适用于相同情境？","evidence":["D1-E1","D2-E1"],"topic":"人工智能与就业"}],"errors":[],"warning":""};result.documents.forEach((doc,i)=>doc.evidence.forEach((e,n)=>originals.set(e.id,{e,i,n})));render();el("status").textContent="两篇教学文献已就绪。";el("demo-load").disabled=true;};</script></body></html>
