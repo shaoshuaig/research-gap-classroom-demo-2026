@@ -101,9 +101,9 @@ export function proposeTitle(hit, docName) {
       if (target) {
         const verb = m[1] || "";
         if (verb) return `如何${verb}${target}？`;
-        return `${target}如何检验？`;
+        return `如何${target}？`;
       }
-      return "后续研究还需要回答哪些问题？";
+      return "";
     }
     if (hit.kind === "limit") {
       const m = /(?:局限在于|局限性在于|局限性包括|受限于|仅限于|样本仅限于?|限于)[，,：:]?\s*(.{4,140}?)(?:[。；;]|$)/.exec(s);
@@ -113,14 +113,17 @@ export function proposeTitle(hit, docName) {
     }
     const m = /(?:尚不清楚|仍不清楚|尚缺乏|鲜有研究|研究不足|尚未.{0,12}?(?:研究|检验|探讨|明确))[，,：:]?\s*(.{4,140}?)(?:[。；;]|$)/.exec(s);
     const open = m ? clip(m[1], 90) : "";
-    if (!open) return "这一未决问题还需要哪些可检验的证据？";
+    if (!open) return "";
     return `${open}还需要哪些可检验的证据？`;
   }
   // 英文原句：题目全部英文，不混入中文对象。
   if (hit.kind === "future") {
     const m = /future (?:research|studies|work|investigations?)\s+(?:could|should|may|might|can|needs? to|will|must)\s+(?:also\s+)?(.{5,160}?)(?:[.;]|$)/i.exec(s);
     if (m) return `What research design could ${clip(m[1], 140)}?`;
-    return "What research design could address the open question stated here?";
+    const direction = s.match(/(?:^|[,;:]\s*)([A-Za-z][^.;]{10,145}?)\s+is (?:an? |one )?(?:important |promising |key )?(?:direction|avenue|priority) for/i);
+    if (direction) return `How could researchers investigate ${direction[1].trim().replace(/[?.]+$/, "")}?`;
+    // A general call for more work does not identify a researchable question.
+    return "";
   }
   if (hit.kind === "limit") {
     const m = /(?:limited to|limitations? (?:of|include|is|are)|we (?:could not|did not) \w+)\s+(.{4,160}?)(?:[.;]|$)/i.exec(s);
@@ -129,7 +132,7 @@ export function proposeTitle(hit, docName) {
   }
   const m = /(?:little is known|remains? (?:unclear|unknown|underexplored)|lack of (?:evidence|research)|few studies have)\s+(?:about|on|regarding|whether)?\s*(.{5,160}?)(?:[.;]|$)/i.exec(s);
   if (m) return `What evidence would resolve ${clip(m[1], 120)}?`;
-  return "What evidence is still missing for this question?";
+  return "";
 }
 
 export function designFor(kind) {
@@ -172,7 +175,9 @@ export function buildCards(papers) {
   for (const p of papers) {
     for (const h of p.hits) {
       const id = `${p.id}|${h.page}|${h.kind}|${normKey(h.quote).slice(0, 48)}`;
-      cards.push({ id, paper: p, page: h.page, kind: h.kind, quote: h.quote, verified: h.verified, lang: h.lang, title: proposeTitle(h, p.name), supports: [] });
+      const title = proposeTitle(h, p.name);
+      if (!title) continue;
+      cards.push({ id, paper: p, page: h.page, kind: h.kind, quote: h.quote, verified: h.verified, lang: h.lang, title, supports: [] });
     }
   }
   for (const c of cards) c.tok = tokensOf(c.quote);
@@ -197,5 +202,11 @@ export function buildCards(papers) {
 // 排序：future 题优先，其次有真实研究对象的题，再是已核验原句；同主题候选不加分（共享词不等于同一缺口）。
 export function rankCards(cards) {
   const score = (c) => (c.kind === "future" ? 8 : 0) + (objectOf(c.paper.name) ? 4 : 0) + (c.verified ? 2 : 0) + (c.kind === "limit" ? 1 : 0);
-  return [...cards].sort((a, b) => score(b) - score(a));
+  const ranked = [...cards].sort((a, b) => score(b) - score(a));
+  const seen = new Set(), first = [], remaining = [];
+  for (const card of ranked) {
+    if (seen.has(card.paper.id)) remaining.push(card);
+    else { first.push(card); seen.add(card.paper.id); }
+  }
+  return first.concat(remaining);
 }
