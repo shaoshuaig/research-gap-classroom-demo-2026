@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>导入自己的文献 · AI 缺口挖掘助手演示</title>
+<link rel="stylesheet" href="showcase.css">
+<link rel="stylesheet" href="upload.css">
+<script src="vendor/fflate.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">导入文献 <span>· 本地解析，不上传、不调用模型</span></div>
+  <a class="btn-link" href="index.html">← 返回教学演示</a>
+</header>
+
+<div class="banner" role="note">本页在你的浏览器内解析 PDF，文件不会离开本机，也不会调用任何模型或后端。解析结果是规则整理的摘录和共现词，不是研究缺口结论。</div>
+
+<main class="up-layout">
+  <section class="up-main" aria-labelledby="h-import">
+    <h2 id="h-import">选择 PDF 或 ZIP</h2>
+    <p class="lead">一次最多 200 篇（合计，多次追加仍不超过 200）。单个 PDF 不超过 30MB；ZIP 不超过 300MB，展开后声明总量不超过 400MB，ZIP 内子目录会被遍历，隐藏文件与 __MACOSX 会被忽略。</p>
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="file-input" multiple accept="application/pdf,.pdf,application/zip,.zip,.zip" class="visually-hidden">
+      <span class="dz-title">把 PDF 或 ZIP 拖到这里，或点击选择</span>
+      <span class="dz-hint">可多选；可以分多次追加</span>
+    </label>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <div class="summary" id="summary" data-testid="summary"></div>
+    <div class="list-head">
+      <h3>已导入文献</h3>
+      <button type="button" id="clear-all" class="btn-ghost" data-testid="clear-all">全部清空</button>
+    </div>
+    <div id="paper-list" class="paper-list" data-testid="paper-list"></div>
+  </section>
+
+  <aside class="up-side" aria-labelledby="h-viewer">
+    <section class="viewer-card" id="viewer" hidden data-testid="viewer">
+      <div class="viewer-head">
+        <strong id="h-viewer" data-testid="viewer-title">原文</strong>
+        <button type="button" id="viewer-close" class="btn-ghost">关闭</button>
+      </div>
+      <p id="viewer-quote" class="viewer-quote" data-testid="viewer-quote"></p>
+      <iframe id="viewer-frame" title="PDF 原文预览" data-testid="viewer-frame" src="about:blank"></iframe>
+    </section>
+    <section class="cross-card" aria-labelledby="h-cross">
+      <h3 id="h-cross">跨篇共现词</h3>
+      <p class="muted">规则统计：词在多少篇中出现。只说明共同用词，不代表研究缺口。</p>
+      <div id="cross" data-testid="cross"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">文献只在本页内存中处理，关闭页面即清空。浏览器需支持 ES 模块，请通过 http(s) 打开本页（直接双击 file:// 打开时无法解析 PDF，教学演示首页仍可离线打开）。</footer>
+
+<script type="module" src="upload.js"></script>
+</body>
+</html>

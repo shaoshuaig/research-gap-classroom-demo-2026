@@ -27,7 +27,9 @@
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
-      if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]);
+      if (k === "class") n.className = attrs[k];
+      else if (k === "style") n.style.cssText = attrs[k];
+      else n.setAttribute(k, attrs[k]);
     });
     (kids || []).forEach(function (c) { n.append(c instanceof Node ? c : document.createTextNode(String(c))); });
     return n;
